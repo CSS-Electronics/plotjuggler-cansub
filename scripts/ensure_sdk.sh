@@ -8,7 +8,7 @@ VERSION="$(tr -d '[:space:]' < "$ROOT/SDK_VERSION")"
 REF="plotjuggler_sdk/$VERSION"
 SETTINGS=(-s build_type="${BUILD_TYPE:-Release}" -s compiler.cppstd=20)
 
-if conan list "$REF" 2>/dev/null | grep -q "$VERSION"; then
+if conan cache path "$REF" >/dev/null 2>&1; then
   echo "ensure_sdk: $REF already in the Conan cache"
   exit 0
 fi
