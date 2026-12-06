@@ -2,7 +2,7 @@
 
 One entry per released version (newest first).
 
-## Upcoming
+## [0.1.0] - 2026-12-06
 
 ### Added
 
