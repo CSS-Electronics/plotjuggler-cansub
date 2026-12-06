@@ -9,7 +9,7 @@ include(FetchContent)
 
 set(PJ_PLUGINS_REPOSITORY "https://github.com/MatinF/pj-official-plugins.git"
   CACHE STRING "pj-official-plugins git repository")
-set(PJ_PLUGINS_COMMIT "9e32ee6c689b53563c505c1a1be8bdea839755b7"
+set(PJ_PLUGINS_COMMIT "6524581f8f3efafbd59281796f41d7538afdf10f"
   CACHE STRING "pj-official-plugins commit")
 
 FetchContent_Declare(pj_official_plugins
