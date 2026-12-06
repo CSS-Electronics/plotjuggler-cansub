@@ -38,3 +38,4 @@ add_subdirectory(${PJ_PLUGINS_DIR}/common/can_dbc ${CMAKE_BINARY_DIR}/pj/can_dbc
 add_subdirectory(${PJ_PLUGINS_DIR}/common/test_support ${CMAKE_BINARY_DIR}/pj/test_support)
 
 add_subdirectory(data_stream_cansub)
+add_subdirectory(data_load_can_csv)

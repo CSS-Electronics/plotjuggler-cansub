@@ -1,0 +1,27 @@
+{
+  "id": "can-csv-loader",
+  "name": "CANedge / CANsub CSV Loader",
+  "version": "0.1.0",
+  "description": "Data loader for raw CAN CSV files from CSS Electronics' CANedge (mdf2csv) and CANsub (webCAN, python-can-cansub), decoded to signals via DBC per channel (J1939 and NMEA 2000 by PGN).",
+  "author": "CSS Electronics",
+  "publisher": "CSS Electronics",
+  "website": "https://github.com/CSS-Electronics/plotjuggler-cansub",
+  "repository": "https://github.com/CSS-Electronics/plotjuggler-cansub",
+  "license": "MIT",
+  "icon_url": "",
+  "category": "data_loader",
+  "tags": [
+    "canedge",
+    "cansub",
+    "can",
+    "can-fd",
+    "automotive",
+    "file",
+    "loader"
+  ],
+  "file_extensions": [
+    ".csv"
+  ],
+  "min_sdk_required": "0.28.0",
+  "min_plotjuggler_version": "4.2.0"
+}

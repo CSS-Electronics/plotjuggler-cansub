@@ -1,0 +1,16 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: ECU
+
+BO_ 256 Engine: 8 ECU
+ SG_ Speed : 0|16@1+ (0.1,0) [0|6553.5] "km/h" ECU
+
+BO_ 2566844672 Wheel: 8 ECU
+ SG_ Rate : 0|8@1+ (1,0) [0|255] "" ECU
+
+BO_ 512 FdMessage: 16 ECU
+ SG_ Tail : 96|8@1+ (1,0) [0|255] "" ECU
