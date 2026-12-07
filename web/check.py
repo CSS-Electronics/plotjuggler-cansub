@@ -3,6 +3,7 @@ headers of web/htaccess, opens it in headless Chromium (Playwright) and reports 
 
   python web/check.py [--work C:/tmp/pjw-cansub] [--url <hosted URL instead>] [--shot out.png]
   python web/check.py --host 97622d1f-eth.local [--channel 1] [--replay-ip 192.168.111.21]
+  python web/check.py --url https://canlogger.csselectronics.com/plotjuggler-test/?preset=cansub --host <same>
 
 With --host, a preset served beside the package (/presets/, not part of it) starts the CANsub stream on load, and the
 WebSocket frames from the CANsub are counted. --replay-ip replays a trace on CAN2 of that CANsub (the CAN1-CAN2 loop)
@@ -38,6 +39,14 @@ LAYOUT = """<?xml version='1.0' encoding='UTF-8'?>
   <left_panel_state sources_tab="stream" streaming_buffer="20" streaming_source="CANsub CAN interface"/>
 </root>
 """
+
+
+def test_presets(host, channel=1):
+    """A preset that streams `host` on load (?preset=cansub): for checks only, never in a live deployment."""
+    config = json.dumps({"host": host, "channel": channel, "protocol": "raw", "raw_frames": True})
+    return {"index.json": json.dumps({"presets": [{"id": "cansub", "title": "CANsub check",
+                                                    "layout": "cansub/layout.pj4.xml"}]}),
+            "cansub/layout.pj4.xml": LAYOUT.format(channel=channel, config=config)}
 
 
 def serve(root, presets, port):
@@ -77,6 +86,19 @@ async def check(url, a):
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True, args=["--ignore-certificate-errors", "--enable-unsafe-swiftshader"])
         ctx = await b.new_context(ignore_https_errors=True, viewport={"width": 1600, "height": 900})
+        origin = "/".join(url.split("/")[:3])
+        if not origin.startswith("http://127.0.0.1"):   # a hosted page asks for Local Network Access (a user clicks)
+            try:
+                await ctx.grant_permissions(["local-network-access"], origin=origin)
+            except Exception as e:
+                print("grant_permissions:", str(e)[:120])
+                cdp = await b.new_browser_cdp_session()
+                for name in ("local-network-access", "local-network"):
+                    try:
+                        await cdp.send("Browser.setPermission", {"permission": {"name": name}, "setting": "granted",
+                                                                 "origin": origin})
+                    except Exception:
+                        pass
         page = await ctx.new_page()
         log, ws = [], {"sockets": [], "frames": 0}
 
@@ -115,7 +137,7 @@ async def check(url, a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", default="C:/tmp/pjw-cansub")
-    ap.add_argument("--url", help="check a hosted build instead of the local package (no preset)")
+    ap.add_argument("--url", help="check a hosted build instead (a staging upload with deploy.py --test-preset)")
     ap.add_argument("--host", help="CANsub host name: stream from it via a preset")
     ap.add_argument("--channel", type=int, default=1)
     ap.add_argument("--replay-ip", help="replay a trace on CAN2 of this CANsub once the stream is open")
@@ -125,12 +147,7 @@ def main():
     a = ap.parse_args()
     url = a.url
     if not url:
-        presets = {}
-        if a.host:
-            config = json.dumps({"host": a.host, "channel": a.channel, "protocol": "raw", "raw_frames": True})
-            presets = {"index.json": json.dumps({"presets": [{"id": "cansub", "title": "CANsub check",
-                                                              "layout": "cansub/layout.pj4.xml"}]}),
-                       "cansub/layout.pj4.xml": LAYOUT.format(channel=a.channel, config=config)}
+        presets = test_presets(a.host, a.channel) if a.host else {}
         serve(Path(a.work) / "deploy", presets, a.port)
         url = f"http://127.0.0.1:{a.port}/" + ("?preset=cansub" if a.host else "")
     print("checking", url, flush=True)
