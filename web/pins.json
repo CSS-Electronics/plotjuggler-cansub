@@ -1,0 +1,8 @@
+{
+  "plotjuggler": {
+    "repository": "https://github.com/PlotJuggler/PlotJuggler",
+    "commit": "b1daacc82ce1083c5695785aa39952591e50e17d",
+    "note": "PlotJuggler 4.2.1 + main as of 2026-12-06 (the base of the first browser build)"
+  },
+  "qt": "6.12.0"
+}

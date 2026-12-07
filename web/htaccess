@@ -1,0 +1,60 @@
+# PlotJuggler 4 browser build (CSS Electronics, with the CANsub stream plugin).
+# Mirrors the package's _headers / docs/wasm/Caddyfile contract on Apache (ONE.com).
+Options -Indexes
+DirectoryIndex index.html
+
+# Cross-origin isolation: the threaded wasm runtime needs SharedArrayBuffer.
+<IfModule mod_headers.c>
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Embedder-Policy "require-corp"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Content-Type-Options "nosniff"
+  <If "%{REQUEST_URI} =~ m#/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <Else>
+    Header set Cache-Control "no-cache"
+  </Else>
+</IfModule>
+
+# The package's MIME types, never the host's database.
+RemoveType .gz .br
+RemoveEncoding .gz .br
+<FilesMatch "\.html(\.br|\.gz)?$">
+  ForceType "text/html; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.js(\.br|\.gz)?$">
+  ForceType "text/javascript; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.json(\.br|\.gz)?$">
+  ForceType "application/json; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.svg(\.br|\.gz)?$">
+  ForceType image/svg+xml
+</FilesMatch>
+<FilesMatch "\.txt(\.br|\.gz)?$">
+  ForceType "text/plain; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.wasm(\.br|\.gz)?$">
+  ForceType application/wasm
+</FilesMatch>
+<FilesMatch "\.tar\.gz$">
+  ForceType application/gzip
+</FilesMatch>
+
+# The wasm module (52 MB) is served from its precompressed .gz sibling: Apache's own compression skips
+# application/wasm. Text files are compressed by the host on the fly (the ONE.com cache in front always asks the
+# backend for gzip, so a precompressed text file would be compressed twice).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept-Encoding} gzip
+  RewriteCond %{REQUEST_FILENAME}\.gz -s
+  RewriteRule ^(.+\.wasm)$ $1.gz [L]
+</IfModule>
+<FilesMatch "\.wasm\.gz$">
+  SetEnv no-gzip 1
+  <IfModule mod_headers.c>
+    Header set Content-Encoding gzip
+    Header append Vary Accept-Encoding
+  </IfModule>
+</FilesMatch>
