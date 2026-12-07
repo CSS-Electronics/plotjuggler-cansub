@@ -188,6 +188,39 @@ std::string CansubDialog::saveConfig() const {
   return cfg.dump();
 }
 
+std::string configError(std::string_view config_json) {
+  const auto cfg = nlohmann::json::parse(config_json, nullptr, false);
+  if (!cfg.is_object()) {
+    return "invalid config: expected a JSON object with the CANsub \"host\"";
+  }
+  static constexpr const char* kKeys[] = {"host",         "channel",     "dbc",         "protocol",   "raw_frames",
+                                          "nominal_bitrate", "data_bitrate", "sample_point", "listen_only"};
+  std::string unknown;
+  for (const auto& [key, value] : cfg.items()) {
+    if (!key.empty() && key.front() != '_' && std::find(std::begin(kKeys), std::end(kKeys), key) == std::end(kKeys)) {
+      unknown += (unknown.empty() ? "\"" : ", \"") + key + "\"";
+    }
+  }
+  std::string protocols;
+  for (const auto& name : kProtocols) {
+    protocols += (protocols.empty() ? "" : ", ") + std::string(name.config);
+  }
+  const std::string valid = "valid keys: host (e.g. \"1c7cdf7e-eth.local\"), channel (1-4), nominal_bitrate (bit/s), "
+                            "data_bitrate, sample_point (0-1), listen_only, dbc (DBC file path), protocol (" +
+                            protocols + "), raw_frames";
+  if (!unknown.empty()) {
+    return "unknown config key " + unknown + "; " + valid;
+  }
+  if (const auto it = cfg.find("protocol"); it != cfg.end()) {
+    const bool known = it->is_string() && std::any_of(std::begin(kProtocols), std::end(kProtocols),
+                                                      [&](const ProtocolName& n) { return *it == n.config; });
+    if (!known) {
+      return "unknown protocol " + it->dump() + "; use one of: " + protocols;
+    }
+  }
+  return {};
+}
+
 bool CansubDialog::loadConfig(std::string_view config_json) {
   const auto cfg = nlohmann::json::parse(config_json, nullptr, false);
   if (!cfg.is_object()) {

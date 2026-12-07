@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "cansub_claims.hpp"
@@ -78,9 +79,11 @@ class CansubSource : public PJ::StreamSourceBase {
   }
 
   PJ::Status loadConfig(std::string_view config_json) override {
-    if (!dialog_.loadConfig(config_json)) {
-      return PJ::unexpected(std::string("invalid config: expected a JSON object with the CANsub \"host\""));
+    // Checked before any of it applies: a refused config leaves the dialog's settings as they were.
+    if (std::string error = cansub::configError(config_json); !error.empty()) {
+      return PJ::unexpected(std::move(error));
     }
+    dialog_.loadConfig(config_json);
     return PJ::okStatus();
   }
 

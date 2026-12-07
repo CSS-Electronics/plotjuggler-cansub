@@ -17,6 +17,11 @@
 
 namespace cansub {
 
+/// Why `config_json` is not a config this plugin reads (empty if it is): an unknown key or protocol. An agent
+/// (PlotJuggler's MCP start_stream) writes the config by hand, and a misspelt key such as "dbc_files" was
+/// otherwise ignored without a word, streaming undecoded frames. Keys starting with '_' belong to the host.
+[[nodiscard]] std::string configError(std::string_view config_json);
+
 class CansubDialog : public PJ::DialogPluginTyped {
  public:
   static constexpr int kMaxChannel = 4;

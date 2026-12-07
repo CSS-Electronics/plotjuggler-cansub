@@ -1,8 +1,8 @@
 {
   "id": "cansub-stream",
   "name": "CANsub CAN interface",
-  "version": "0.1.0",
-  "description": "Live CAN from a CSS Electronics CANsub over its WebSocket API, decoded to signals via DBC (J1939 and NMEA 2000 by PGN).",
+  "version": "0.1.1",
+  "description": "Live CAN from a CSS Electronics CANsub over its WebSocket API, decoded to signals via DBC (J1939 and NMEA 2000 by PGN). Config keys for AI agents (MCP start_stream): host, channel, nominal_bitrate, dbc, protocol (raw, j1939, nmea2000).",
   "author": "CSS Electronics",
   "publisher": "CSS Electronics",
   "website": "https://www.csselectronics.com/products/can-fd-usb-interface-ethernet-cansub-2",

@@ -520,6 +520,29 @@ TEST(CansubDialogTest, ConfigRoundTrips) {
   EXPECT_FALSE(loaded.loadConfig("[1]"));
 }
 
+TEST(CansubSourceTest, RefusesUnknownConfigKeysNamingTheValidOnes) {
+  // An agent's guess (PlotJuggler's MCP start_stream) used to stream undecoded frames without a word.
+  SourceFixture fixture;
+  const auto refused = fixture.source.loadConfig(
+      R"({"host":"1c7cdf7e-eth.local","dbc_files":["/data/vehicle.dbc"],"bitrate":500000})");
+  ASSERT_FALSE(refused);
+  EXPECT_NE(refused.error().find("unknown config key \"bitrate\", \"dbc_files\""), std::string::npos)
+      << refused.error();
+  EXPECT_NE(refused.error().find("nominal_bitrate"), std::string::npos) << refused.error();
+  EXPECT_NE(refused.error().find("dbc (DBC file path)"), std::string::npos) << refused.error();
+
+  const auto bad_protocol = fixture.source.loadConfig(R"({"host":"1c7cdf7e-eth.local","protocol":"J1939"})");
+  ASSERT_FALSE(bad_protocol);
+  EXPECT_NE(bad_protocol.error().find("raw, j1939, nmea2000"), std::string::npos) << bad_protocol.error();
+
+  // The host's own keys ("_parser_config") and every key saveConfig writes are accepted.
+  EXPECT_TRUE(fixture.source.loadConfig(R"({"host":"1c7cdf7e-eth.local","_parser_config":"{}"})"));
+  cansub::CansubDialog dialog;
+  ASSERT_TRUE(dialog.onFileSelected("buttonDbc", "/data/vehicle.dbc"));
+  EXPECT_TRUE(fixture.source.loadConfig(dialog.saveConfig()));
+  EXPECT_EQ(cansub::configError(dialog.saveConfig()), "");
+}
+
 /// Ticks the dialog until its device read completes.
 void readDevice(cansub::CansubDialog& dialog) {
   for (int i = 0; i < 5 && !dialog.onTick(); ++i) {}
