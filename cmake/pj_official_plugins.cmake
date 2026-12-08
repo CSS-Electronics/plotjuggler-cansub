@@ -2,14 +2,13 @@
 # common/utf8_path, common/test_support and the build helpers in cmake/ (CPM, EmbedUi, EmbedManifest, HardenPluginExports).
 # Sets PJ_PLUGINS_DIR.
 #
-# The pin needs common/websocket's ClientOptions::ca_pem (custom root CA for wss://). Until that is merged
-# upstream, it points to the MatinF fork branch websocket-ca-option.
+# The pin needs common/websocket's ClientOptions::ca_pem (custom root CA for wss://), merged upstream in #442.
 include_guard(GLOBAL)
 include(FetchContent)
 
-set(PJ_PLUGINS_REPOSITORY "https://github.com/MatinF/pj-official-plugins.git"
+set(PJ_PLUGINS_REPOSITORY "https://github.com/PlotJuggler/pj-official-plugins.git"
   CACHE STRING "pj-official-plugins git repository")
-set(PJ_PLUGINS_COMMIT "6524581f8f3efafbd59281796f41d7538afdf10f"
+set(PJ_PLUGINS_COMMIT "4ba2e3b19f8e6454e5576672c9d26fd3d2cc958c"
   CACHE STRING "pj-official-plugins commit")
 
 FetchContent_Declare(pj_official_plugins
