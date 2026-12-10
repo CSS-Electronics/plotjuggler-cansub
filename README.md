@@ -10,9 +10,13 @@ by PGN). The plugin talks to the CANsub's WebSocket API directly, so it needs no
 
 ## Install
 
-1. Install PlotJuggler 4.2 or newer (Windows, Linux or macOS).
-2. Open **File → Extensions Marketplace**, install **CANsub CAN interface (Contributed)** and restart PlotJuggler.
-3. Under Streaming, pick **CANsub CAN interface**, enter `[DEVICE-ID]-eth.local` (or `-usb.local`) and start.
+Three options (details in the [CANsub Intro](https://canlogger.csselectronics.com/cansub-intro/software-tools/plotjuggler/#installation)):
+
+- **Windows / Linux builds**: ready-to-use PlotJuggler with the plugin included: download, unzip and run.
+- **Browser**: our [hosted PlotJuggler](https://canlogger.csselectronics.com/plotjuggler/) with the plugin built in (Chrome/Edge).
+- **Marketplace**: in PlotJuggler 4.2+, install **CANsub CAN interface (Contributed)** via File → Extensions Marketplace, restart.
+
+Then, under Streaming, pick **CANsub CAN interface**, enter `[DEVICE-ID]-eth.local` (or `-usb.local`) and start.
 
 ## Features
 
