@@ -12,7 +12,7 @@ by PGN). The plugin talks to the CANsub's WebSocket API directly, so it needs no
 
 1. Install PlotJuggler 4.2 or newer (Windows, Linux or macOS).
 2. Open **File → Extensions Marketplace**, install **CANsub CAN interface (Contributed)** and restart PlotJuggler.
-3. Under Streaming, pick **CANsub CAN interface**, enter `{id}-eth.local` (or `-usb`), channel, bit rate, DBC.
+3. Under Streaming, pick **CANsub CAN interface**, enter `[DEVICE-ID]-eth.local` (or `-usb.local`), channel, bit rate, DBC.
 
 ## Features
 

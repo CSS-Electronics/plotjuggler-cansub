@@ -111,8 +111,8 @@ std::string CansubDialog::url(std::string* error) const {
   const bool ipv4 = std::all_of(
       host_.begin(), host_.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0 || c == '.'; });
   if (ipv4) {
-    // TLS verifies the host name; the device certificate names <id>-eth.local / <id>-usb.local only.
-    return fail("Use the host name (<device id>-eth.local or -usb.local): the CANsub certificate does not name its IP");
+    // TLS verifies the host name; the device certificate names [DEVICE-ID]-eth.local / [DEVICE-ID]-usb.local only.
+    return fail("Use the host name ([DEVICE-ID]-eth.local or [DEVICE-ID]-usb.local): the CANsub certificate does not name its IP");
   }
   return "wss://" + host_ + "/api/can/" + std::to_string(channel_) + "/ws";
 }
@@ -132,7 +132,7 @@ std::string CansubDialog::ui_content() const {
 std::string CansubDialog::widget_data() {
   PJ::WidgetData wd;
   wd.setText("lineEditHost", host_);
-  wd.setPlaceholder("lineEditHost", "<device id>-eth.local or <device id>-usb.local");
+  wd.setPlaceholder("lineEditHost", "[DEVICE-ID]-eth.local or [DEVICE-ID]-usb.local");
 
   std::vector<std::string> channels;
   for (int channel = 1; channel <= kMaxChannel; ++channel) {

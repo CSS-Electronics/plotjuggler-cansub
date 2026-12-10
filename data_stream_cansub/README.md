@@ -13,7 +13,7 @@ in the browser app.
 
 ## Features
 
-- **Connect**: enter the CANsub host name (`{device id}-eth.local`) and pick a CAN channel. A lost connection is
+- **Connect**: enter the CANsub host name (`[DEVICE-ID]-eth.local`) and pick a CAN channel. A lost connection is
   re-established automatically.
 - **DBC decoding** (optional): each message becomes a topic with its signals, `CAN/ch{N}/{message}`. J1939 and
   NMEA 2000 are supported (matched by PGN, incl. NMEA 2000 fast packets).
@@ -35,7 +35,7 @@ store:
 
 1. Install the CANsub root certificate
    ([CANsub docs](https://canlogger.csselectronics.com/cansub-docs/cansub2/getting_started/certificate/index.html)) and
-   connect by host name (`{device id}-eth.local`).
+   connect by host name (`[DEVICE-ID]-eth.local`).
 2. Allow the browser's local network access prompt for the PlotJuggler page (Chrome asks once per site).
 
 ## Building
