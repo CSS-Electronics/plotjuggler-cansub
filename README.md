@@ -46,10 +46,7 @@ For a manual install, unzip a release ZIP into PlotJuggler's extensions folder
 
 ## Releases
 
-Push a tag `v<version>` matching `data_stream_cansub/manifest.json`. CI builds Linux (x86_64, arm64), macOS (arm64)
-and Windows (x86_64), publishes the ZIPs and their SHA-256 on the GitHub release, and prints the
-[pj-plugin-registry](https://github.com/PlotJuggler/pj-plugin-registry) record in the job summary
-(`scripts/registry_entry.py`). A PR with that record to the registry makes the release available in the Marketplace.
+Push a tag `v<version>` matching `data_stream_cansub/manifest.json`: CI publishes the ZIPs on the GitHub release and prints the record for a [pj-plugin-registry](https://github.com/PlotJuggler/pj-plugin-registry) PR (Marketplace).
 
 ## Licence
 
