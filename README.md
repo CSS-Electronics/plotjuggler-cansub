@@ -4,7 +4,7 @@ Streams live CAN from a [CSS Electronics CANsub](https://www.csselectronics.com/
 into [PlotJuggler](https://github.com/PlotJuggler/PlotJuggler) 4 and decodes it to signals with a DBC (J1939 and NMEA 2000
 by PGN). The plugin talks to the CANsub's WebSocket API directly, so it needs no driver and no bridge.
 
-**Note:** See our article [PlotJuggler CAN bus plotting with the CANsub](https://www.csselectronics.com/pages/plotjuggler-can-bus-interface) and the [CANsub Intro](https://canlogger.csselectronics.com/cansub-intro/software-tools/plotjuggler/) (user guide, ready-to-run Windows/Linux builds, browser version).
+**Note:** See our article [PlotJuggler CAN bus plotting with the CANsub](https://www.csselectronics.com/pages/plotjuggler-can-bus-interface) and the [CANsub Intro](https://canlogger.csselectronics.com/cansub-intro/software-tools/plotjuggler/) (incl. ready-to-use builds)
 
 [![Watch the PlotJuggler CANsub demo](docs/plotjuggler-cansub-intro-thumbnail.png)](https://canlogger.csselectronics.com/video/cansub/plotjuggler/261207-plotjuggler-cansub-intro.mp4)
 
