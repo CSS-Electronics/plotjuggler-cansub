@@ -10,35 +10,24 @@ by PGN). The plugin talks to the CANsub's WebSocket API directly, so it needs no
 
 ## Install
 
-1. Install PlotJuggler 4.2 or newer (Windows installer, Linux AppImage or macOS).
-2. Open **File → Extensions Marketplace**, select **CANsub CAN interface (Contributed)**, click Install and restart PlotJuggler.
-3. Under Streaming, pick **CANsub CAN interface**, enter the CANsub host name (`{device id}-eth.local` or
-   `{device id}-usb.local`), choose the channel and bit rate, optionally add a DBC, and start.
+1. Install PlotJuggler 4.2 or newer (Windows, Linux or macOS).
+2. Open **File → Extensions Marketplace**, install **CANsub CAN interface (Contributed)** and restart PlotJuggler.
+3. Under Streaming, pick **CANsub CAN interface**, enter `{id}-eth.local` (or `-usb`), channel, bit rate, DBC.
 
 ## Features
 
-- **Connect** by host name; the CANsub's certificate is verified against its own root CA. A lost connection is
-  re-established automatically.
-- **DBC decoding** (optional): each message becomes a topic with its signals, `CAN/ch{N}/{message}`. J1939 and
-  NMEA 2000 are matched by PGN, incl. NMEA 2000 fast packets.
+- **Connect** by host name, verified against the CANsub's root CA; lost connections are re-established.
+- **DBC decoding**: topics `CAN/ch{N}/{message}`; J1939 and NMEA 2000 (incl. fast packets) matched by PGN.
 - **Raw frames**: IDs the DBC does not decode can be plotted as bytes, `CAN/ch{N}/0x{id}`.
-- **Timestamps**: frames use the CANsub's own time when its clock is set (e.g. by PTP or webCAN), so several CANsubs
-  share a time base; otherwise they are aligned to the PC clock.
-- **Bit rate**: bit rate, CAN FD data bit rate and sample point (webCAN's presets) and listen only. The dialog shows the
-  channel's current setting and applies a change at once, as webCAN does.
-- **Several channels**: one stream per channel. Starting a stream on a channel another stream holds takes it over; the
-  older stream ends and keeps its data.
+- **Timestamps**: the CANsub's clock when set (e.g. PTP), so several CANsubs share a time base; else PC time.
+- **Bit rate**: bit rate, CAN FD data bit rate, sample point and listen only, applied at once as in webCAN.
+- **Channels**: one stream per channel; a second stream on a channel takes over (the first keeps its data).
 
 ## How it is built
 
-- The CANsub stream format (HDLC frames, CRC-32, CAN frame layout) is decoded by the `cansub_protocol` module of our
-  [C SDK](https://github.com/CSS-Electronics/c-cpp-sdk-cansub), pinned by commit and compiled unmodified
-  (`data_stream_cansub/cmake/cansub_protocol.cmake`).
-- The WebSocket transport (`common/websocket`) and the DBC decoder (`common/can_dbc`, the same one as PlotJuggler's MF4,
-  BLF and candump loaders) come from
-  [pj-official-plugins](https://github.com/PlotJuggler/pj-official-plugins) at a pinned commit
-  (`cmake/pj_official_plugins.cmake`).
-- The plugin is Qt-free and builds against the PlotJuggler plugin SDK (`plotjuggler_sdk`, version in `SDK_VERSION`).
+- The CANsub stream format (HDLC, CRC-32, CAN frames) is decoded by the `cansub_protocol` module of our [C SDK](https://github.com/CSS-Electronics/c-cpp-sdk-cansub), pinned by commit and compiled unmodified (`data_stream_cansub/cmake/cansub_protocol.cmake`).
+- The WebSocket transport (`common/websocket`) and DBC decoder (`common/can_dbc`, shared with PlotJuggler's CAN loaders) come from [pj-official-plugins](https://github.com/PlotJuggler/pj-official-plugins) at a pinned commit (`cmake/pj_official_plugins.cmake`).
+- Qt-free; builds against the PlotJuggler plugin SDK (`plotjuggler_sdk`, version in `SDK_VERSION`).
 
 ## Building
 
