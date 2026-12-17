@@ -1,8 +1,8 @@
 """Uploads a package of web/build.py to canlogger.csselectronics.com (ONE.com, SFTP). Manual step, run on purpose.
 
-  python web/deploy.py [--work C:/tmp/pjw-cansub] <remote dir under canlogger/>   e.g. plotjuggler-test
-  python web/deploy.py --live                                                     -> plotjuggler (the public build)
-  python web/deploy.py plotjuggler-test --test-preset 97622d1f-eth.local   + presets/ streaming that CANsub, for
+  python web/deploy.py [--work C:/tmp/pjw-cansub] <remote dir under canlogger/>   e.g. tools/plotjuggler-test
+  python web/deploy.py --live                                                     -> tools/plotjuggler (the public build)
+  python web/deploy.py tools/plotjuggler-test --test-preset 97622d1f-eth.local   + presets/ streaming that CANsub, for
                                                                              check.py --url ...?preset=cansub
 
 Needs paramiko and the ONE_ENDPOINT / ONE_USER / ONE_PASSWORD environment variables. Files are uploaded over the
@@ -13,12 +13,12 @@ import argparse, os, posixpath, sys
 from pathlib import Path
 
 BASE = "/customers/1/0/c/csselectronics.com/httpd.www/canlogger"
-LIVE = "plotjuggler"
+LIVE = "tools/plotjuggler"
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("remote", nargs="?", help="directory under canlogger/, e.g. plotjuggler-test")
+    ap.add_argument("remote", nargs="?", help="directory under canlogger/, e.g. tools/plotjuggler-test")
     ap.add_argument("--live", action="store_true", help=f"upload to canlogger/{LIVE}/")
     ap.add_argument("--work", default="C:/tmp/pjw-cansub")
     ap.add_argument("--test-preset", metavar="HOST", help="staging only: add presets/ streaming CAN1 of HOST")

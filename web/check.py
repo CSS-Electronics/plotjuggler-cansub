@@ -3,7 +3,7 @@ headers of web/htaccess, opens it in headless Chromium (Playwright) and reports 
 
   python web/check.py [--work C:/tmp/pjw-cansub] [--url <hosted URL instead>] [--shot out.png]
   python web/check.py --host 97622d1f-eth.local [--channel 1] [--replay-ip 192.168.111.21]
-  python web/check.py --url https://canlogger.csselectronics.com/plotjuggler-test/?preset=cansub --host <same>
+  python web/check.py --url https://canlogger.csselectronics.com/tools/plotjuggler-test/?preset=cansub --host <same>
 
 With --host, a preset served beside the package (/presets/, not part of it) starts the CANsub stream on load, and the
 WebSocket frames from the CANsub are counted. --replay-ip replays a trace on CAN2 of that CANsub (the CAN1-CAN2 loop)

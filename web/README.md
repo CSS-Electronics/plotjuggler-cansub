@@ -1,7 +1,7 @@
 # Browser build with the CANsub plugin
 
 The browser version of PlotJuggler with the CANsub stream built in, hosted at
-<https://canlogger.csselectronics.com/plotjuggler/>. It's needed until the official browser app
+<https://canlogger.csselectronics.com/tools/plotjuggler/>. It's needed until the official browser app
 (app.plotjuggler.io) includes the CANsub plugin. This folder builds it from upstream sources with no forks:
 
 - PlotJuggler at the commit in `pins.json`;
@@ -20,7 +20,7 @@ set PJW_PATH=<dir with cmake 3.x and ninja>
 python web/build.py                       :: prepare, configure, build, package -> C:\tmp\pjw-cansub\deploy
 python web/check.py                       :: app loads, crossOriginIsolated
 python web/check.py --host 97622d1f-eth.local --replay-ip 192.168.111.21   :: live CAN through the plugin
-python web/deploy.py plotjuggler-test     :: staging upload, then check.py --url .../plotjuggler-test/
+python web/deploy.py tools/plotjuggler-test   :: staging upload, then check.py --url .../tools/plotjuggler-test/
 python web/deploy.py --live               :: only after the checks and an OK
 ```
 
