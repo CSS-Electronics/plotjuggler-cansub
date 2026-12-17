@@ -40,8 +40,6 @@ python web/deploy.py --live               :: only after the checks and an OK
 
 ## When this shrinks
 
-- **pj-official-plugins#442** (websocket CA option) merges: re-pin `cmake/pj_official_plugins.cmake` to upstream. No
-  change here.
 - **data_stream_cansub joins pj-official-plugins** and **PlotJuggler lists it** in `cmake/PjWasmOfficialPlugins.cmake`:
   app.plotjuggler.io then has the CANsub stream, and this folder can be removed. `build.py` stops when the plugins tree
   already has `data_stream_cansub`.

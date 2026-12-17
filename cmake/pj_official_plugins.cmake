@@ -8,7 +8,7 @@ include(FetchContent)
 
 set(PJ_PLUGINS_REPOSITORY "https://github.com/PlotJuggler/pj-official-plugins.git"
   CACHE STRING "pj-official-plugins git repository")
-set(PJ_PLUGINS_COMMIT "4ba2e3b19f8e6454e5576672c9d26fd3d2cc958c"
+set(PJ_PLUGINS_COMMIT "62a67ebba8efbdaceabfca86e08c81dcd5164d5b"
   CACHE STRING "pj-official-plugins commit")
 
 FetchContent_Declare(pj_official_plugins
