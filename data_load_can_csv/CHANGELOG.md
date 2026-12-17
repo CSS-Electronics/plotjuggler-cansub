@@ -2,7 +2,7 @@
 
 One entry per released version (newest first).
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-17
 
 ### Added
 
