@@ -14,8 +14,8 @@ Needs PlotJuggler 4.2.2 or later, which asks which loader to use when several op
 
 ## Features
 
-- **DBC decoding** per channel: topics `CAN/ch{N}/{message}`, named as by the CANsub stream, MF4 and BLF loaders. J1939
-  and NMEA 2000 (incl. fast packets) are matched by PGN, one topic per source address.
+- **DBC decoding** per channel: topics `CAN/ch{N}/{message}`, named as by the CANsub stream. J1939 and NMEA 2000
+  (incl. fast packets) are matched by PGN, one topic per source address.
 - **Raw frames**: IDs the DBC does not decode can be plotted as bytes, `CAN/ch{N}/0x{id}`.
 - **CAN FD**: payloads up to 64 bytes.
 - **Remote frames and malformed rows** are skipped and counted in the import summary.

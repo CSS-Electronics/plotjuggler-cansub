@@ -2,9 +2,8 @@
 
 Streams live CAN from a
 [CSS Electronics CANsub](https://www.csselectronics.com/products/can-fd-usb-interface-ethernet-cansub-2) over its
-WebSocket API and decodes it to timeseries with a DBC. Signal decoding uses the shared `pj_can_dbc` library, the same
-decoder as the MF4, BLF and candump loaders, and message topics are named like the MF4 and BLF loaders'
-(`CAN/ch{N}/{message}`).
+WebSocket API and decodes it to timeseries with a DBC. Signal decoding uses PlotJuggler's shared
+`pj_can_dbc` library, and message topics are named `CAN/ch{N}/{message}`.
 
 The CANsub's stream format (HDLC frames, CRC-32, the CAN frame layout) is decoded by the `cansub_protocol` module of CSS
 Electronics' [C SDK](https://github.com/CSS-Electronics/c-cpp-sdk-cansub) (MIT), pinned by commit and compiled
