@@ -1,12 +1,12 @@
-"""Builds PlotJuggler's browser app (WebAssembly) with this repo's CANsub stream plugin, from upstream sources.
+"""Builds PlotJuggler's browser app (WebAssembly) with this repo's plugins, from upstream sources.
 
   python web/build.py [--work C:/tmp/pjw-cansub] [--qt C:/tmp/pjw-qt/6.12.0] [--emsdk C:/Users/marti/tools/emsdk]
                       [--path <dir with cmake 3.x and ninja>] [--jobs 8] [--from prepare|configure|build|package]
 
 Steps (all in --work, outside the repo):
   prepare    PlotJuggler at web/pins.json, with the edits in patch_plotjuggler() committed locally; the
-             pj-official-plugins tree at this repo's pin (cmake/pj_official_plugins.cmake) with data_stream_cansub/
-             copied in.
+             pj-official-plugins tree at this repo's pin (cmake/pj_official_plugins.cmake) with this repo's plugins
+             (PLUGIN_DIRS) copied in.
   configure  The Qt wasm_multithread kit + Emscripten configure of PlotJuggler's wasm-ci.yml, with the plugins tree
              passed as FETCHCONTENT_SOURCE_DIR_PJ_OFFICIAL_PLUGINS.
   build      pj_app.
@@ -24,6 +24,7 @@ WEB = REPO / "web"
 REPO_URL = "https://github.com/CSS-Electronics/plotjuggler-cansub"
 ISSUES = REPO_URL + "/issues"
 STEPS = ["prepare", "configure", "build", "package"]
+PLUGIN_DIRS = ["data_stream_cansub", "data_load_can_csv"]
 
 
 def run(cmd, cwd=None, env=None):
@@ -50,14 +51,14 @@ def read_pins():
     owner_name = re.match(r"https://github\.com/([^/]+/[^/.]+)", repo).group(1)
     sdk = re.search(r"NAME c_cpp_sdk_cansub\s+URL (\S+)\s+URL_HASH SHA256=([0-9a-f]{64})",
                     (REPO / "data_stream_cansub" / "CMakeLists.txt").read_text())
-    manifest = json.loads((REPO / "data_stream_cansub" / "manifest.json").read_text())
+    manifest, csv = (json.loads((REPO / d / "manifest.json").read_text()) for d in PLUGIN_DIRS)
     return {
         "plotjuggler": pj["plotjuggler"]["repository"], "plotjuggler_commit": pj["plotjuggler"]["commit"],
         "qt": pj["qt"],
         "plugins": owner_name, "plugins_commit": commit,
         "plugins_url": f"https://codeload.github.com/{owner_name}/tar.gz/{commit}",
         "sdk_url": sdk.group(1), "sdk_sha256": sdk.group(2),
-        "plugin_version": manifest["version"],
+        "plugin_version": manifest["version"], "csv_loader_version": csv["version"],
     }
 
 
@@ -90,7 +91,7 @@ def download(url, target):
 
 
 def prepare_plugins(work, p):
-    """pj-official-plugins at our pin + data_stream_cansub of this checkout. Returns the tarball's SHA-256."""
+    """pj-official-plugins at our pin + the plugins of this checkout. Returns the tarball's SHA-256."""
     dl = work / "downloads"
     dl.mkdir(parents=True, exist_ok=True)
     tgz = dl / f"pj_official_plugins-{p['plugins_commit']}.tar.gz"
@@ -106,10 +107,10 @@ def prepare_plugins(work, p):
     (only,) = list(tmp.iterdir())
     only.rename(tree)
     tmp.rmdir()
-    if (tree / "data_stream_cansub").exists():
-        fail("the plugins tree has its own data_stream_cansub now: web/ may be obsolete (see web/README.md)")
-    shutil.copytree(REPO / "data_stream_cansub", tree / "data_stream_cansub",
-                    ignore=shutil.ignore_patterns("build", "__pycache__"))
+    for d in PLUGIN_DIRS:
+        if (tree / d).exists():
+            fail(f"the plugins tree has its own {d} now: web/ may be obsolete (see web/README.md)")
+        shutil.copytree(REPO / d, tree / d, ignore=shutil.ignore_patterns("build", "__pycache__"))
     return sha
 
 
@@ -159,23 +160,26 @@ class Text:
 
 
 def patch_plotjuggler(src, p, plugins_sha):
-    """The changes PlotJuggler needs to build data_stream_cansub into the browser app. Shrinks as PRs land upstream:
-    once pj-official-plugins has data_stream_cansub and PlotJuggler lists it, none is left (web/README.md)."""
+    """The changes PlotJuggler needs to build our plugins into the browser app. Shrinks as PRs land upstream:
+    once pj-official-plugins has them and PlotJuggler lists them, none is left (web/README.md)."""
     t = Text(src / "cmake" / "PjWasmOfficialPlugins.cmake")
     t.replace("    data_stream_foxglove_bridge\n", "    data_stream_foxglove_bridge\n    data_stream_cansub\n")
+    # After data_load_csv: the first loader of a file type is the default, so other CSV files keep opening with it.
+    t.replace("    data_load_mf4\n", "    data_load_mf4\n    data_load_can_csv\n")
     t.save()
 
     t = Text(src / "cmake" / "PjWasmDependencies.cmake")
     # The plugins tree this build uses (its source dir is given at configure time): our pin, which the source offer
-    # then names. data_stream_cansub is copied into it from plotjuggler-cansub.
+    # then names. PLUGIN_DIRS are copied into it from plotjuggler-cansub.
     t.sub(r"FetchContent_Declare\(pj_official_plugins\r?\n\s+URL \S+\r?\n\s+URL_HASH SHA256=[0-9a-f]{64}\r?\n",
           "FetchContent_Declare(pj_official_plugins\n"
-          "    # CSS Electronics' browser build: plotjuggler-cansub's pin, with its data_stream_cansub copied in\n"
+          "    # CSS Electronics' browser build: plotjuggler-cansub's pin, with its plugins copied in\n"
           "    # (web/build.py of https://github.com/CSS-Electronics/plotjuggler-cansub).\n"
           f"    URL {p['plugins_url']}\n"
           f"    URL_HASH SHA256={plugins_sha}\n")
     t.replace("if(PJ_WASM_WITH_CANDUMP OR PJ_WASM_WITH_BLF OR PJ_WASM_WITH_MF4)\n",
-              "if(PJ_WASM_WITH_CANDUMP OR PJ_WASM_WITH_BLF OR PJ_WASM_WITH_MF4 OR PJ_WASM_WITH_CANSUB)\n")
+              "if(PJ_WASM_WITH_CANDUMP OR PJ_WASM_WITH_BLF OR PJ_WASM_WITH_MF4 OR PJ_WASM_WITH_CANSUB\n"
+              "   OR PJ_WASM_WITH_CAN_CSV)\n")
     t.replace("    FetchContent_MakeAvailable(dbc_parser_cpp dbc_fast_float)\nendif()\n",
               "    FetchContent_MakeAvailable(dbc_parser_cpp dbc_fast_float)\nendif()\n\n"
               "if(PJ_WASM_WITH_CANSUB)\n"
@@ -202,12 +206,13 @@ def patch_plotjuggler(src, p, plugins_sha):
     t = Text(src / "docs" / "WASM_DEPLOYMENT.md")
     t.insert_after_line("| `PJ_WASM_WITH_FOXGLOVE_BRIDGE` |",
                         "| `PJ_WASM_WITH_CANSUB` | `data_stream_cansub` (CSS Electronics CANsub CAN interface, over the "
-                        "browser's WebSocket) |\n")
+                        "browser's WebSocket) |\n"
+                        "| `PJ_WASM_WITH_CAN_CSV` | `data_load_can_csv` (raw CAN CSV files of the CANedge and CANsub) |\n")
     t.save()
 
     run(["git", "-C", src, "-c", "user.name=CSS Electronics browser build", "-c", "user.email=build@localhost",
-         "commit", "-q", "-am", f"Browser build with the CANsub stream plugin (plotjuggler-cansub "
-         f"{repo_revision()[:12]}, plugin {p['plugin_version']})"])
+         "commit", "-q", "-am", f"Browser build with the CANsub plugins (plotjuggler-cansub "
+         f"{repo_revision()[:12]}, stream {p['plugin_version']}, CSV loader {p['csv_loader_version']})"])
 
 
 def repo_revision():
@@ -215,7 +220,7 @@ def repo_revision():
 
 
 def repo_dirty():
-    return bool(out(["git", "-C", REPO, "status", "--porcelain", "--", "data_stream_cansub", "cmake", "web"]))
+    return bool(out(["git", "-C", REPO, "status", "--porcelain", "--", *PLUGIN_DIRS, "cmake", "web"]))
 
 
 # ---------------------------------------------------------------- toolchain
@@ -261,8 +266,9 @@ def fix_source_offer(offer, src, p, archive_name, revision):
               f"    ({p['plotjuggler']}) with the build changes of web/build.py in plotjuggler-cansub\n"
               "\n"
               f"  {archive_name}\n"
-              f"    CANsub stream plugin {p['plugin_version']}: `git archive` of plotjuggler-cansub revision\n"
-              f"    {revision}, whose data_stream_cansub/ is copied into pj_official_plugins below;\n"
+              f"    CANsub stream plugin {p['plugin_version']} and CSV loader {p['csv_loader_version']}: `git archive` of\n"
+              f"    plotjuggler-cansub revision {revision},\n"
+              f"    whose {'/ and '.join(PLUGIN_DIRS)}/ are copied into pj_official_plugins below;\n"
               f"    also at {REPO_URL}/tree/{revision}\n")
     t.save()
 
@@ -282,7 +288,7 @@ def package(work, src, env, node, p):
     fix_source_offer(sources / "SOURCE-OFFER.txt", src, p, archive, revision)
     shutil.copyfile(WEB / "htaccess", deploy / ".htaccess")
     info = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "plugin_version": p["plugin_version"],
-            "plotjuggler_cansub": revision, "plotjuggler": p["plotjuggler_commit"],
+            "csv_loader_version": p["csv_loader_version"], "plotjuggler_cansub": revision, "plotjuggler": p["plotjuggler_commit"],
             "plotjuggler_patched": out(["git", "-C", src, "rev-parse", "HEAD"]),
             "pj_official_plugins": f"{p['plugins']}@{p['plugins_commit']}", "c_cpp_sdk_cansub": p["sdk_url"],
             "qt": p["qt"]}
@@ -314,7 +320,7 @@ def main():
 
     if "prepare" in todo:
         if repo_dirty():
-            print("WARNING: uncommitted changes in data_stream_cansub/, cmake/ or web/ are built in, "
+            print("WARNING: uncommitted changes in the plugins, cmake/ or web/ are built in, "
                   "but the source archive is made from HEAD")
         plugins_sha = prepare_plugins(work, p)
         checkout_plotjuggler(src, p)

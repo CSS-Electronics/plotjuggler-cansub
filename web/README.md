@@ -1,14 +1,14 @@
-# Browser build with the CANsub plugin
+# Browser build with the CANsub plugins
 
-The browser version of PlotJuggler with the CANsub stream built in, hosted at
+The browser version of PlotJuggler with the CANsub stream and CSV loader built in, hosted at
 <https://canlogger.csselectronics.com/tools/plotjuggler/>. It's needed until the official browser app
-(app.plotjuggler.io) includes the CANsub plugin. This folder builds it from upstream sources with no forks:
+(app.plotjuggler.io) includes these plugins. This folder builds it from upstream sources with no forks:
 
 - PlotJuggler at the commit in `pins.json`;
 - pj-official-plugins at this repo's pin (`cmake/pj_official_plugins.cmake`), with this repo's `data_stream_cansub/`
-  copied in;
+  and `data_load_can_csv/` copied in;
 - the C SDK at the plugin's pin (`data_stream_cansub/CMakeLists.txt`);
-- a few edits to PlotJuggler's build files (`patch_plotjuggler()` in `build.py`): add the plugin to the list, fetch the
+- a few edits to PlotJuggler's build files (`patch_plotjuggler()` in `build.py`): add the plugins to the list, fetch the
   SDK, add its licence notices.
 
 ## Rebuild
