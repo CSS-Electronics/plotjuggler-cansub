@@ -5,3 +5,4 @@ dist/
 CMakeUserPresets.json
 CLAUDE.md
 TRACKER.md
+__pycache__/
