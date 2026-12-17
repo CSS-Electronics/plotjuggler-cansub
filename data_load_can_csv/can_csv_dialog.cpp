@@ -328,7 +328,7 @@ void CanCsvDialog::scanFile() {
   if (!scan.columns) {
     summary_ =
         "This is not a CANedge / CANsub CSV: the first line must name the columns TimestampEpoch, BusChannel, ID "
-        "and DataBytes.";
+        "and DataBytes. Open other CSV files with the CSV Loader.";
     return;
   }
 

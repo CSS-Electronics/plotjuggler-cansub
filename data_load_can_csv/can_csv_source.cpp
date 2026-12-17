@@ -72,7 +72,7 @@ class CanCsvSource : public PJ::FileSourceBase {
     if (!columns) {
       return PJ::unexpected(
           std::string("not a CANedge / CANsub CSV: the first line must name the columns TimestampEpoch, BusChannel, "
-                      "ID and DataBytes"));
+                      "ID and DataBytes. Open other CSV files with the CSV Loader"));
     }
 
     std::error_code ec;

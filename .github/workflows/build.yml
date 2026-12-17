@@ -3,7 +3,8 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    # v<version> releases the CANsub stream plugin, raw-can-csv-loader-v<version> the CSV loader (scripts/plugins.py).
+    tags: ['v[0-9]+.[0-9]+.[0-9]+', 'raw-can-csv-loader-v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
 
@@ -57,11 +58,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cansub-stream-${{ matrix.platform }}
+          name: plugins-${{ matrix.platform }}
           path: dist/
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-22.04
     permissions:
@@ -69,31 +70,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tag matches manifest version
+      - name: Plugin of the tag
+        id: plugin
         run: |
-          version=$(python3 -c "import json; print(json.load(open('data_stream_cansub/manifest.json'))['version'])")
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "tag $GITHUB_REF_NAME does not match manifest.json version $version"; exit 1
-          fi
+          id=$(python3 -c "import sys; sys.path.insert(0, 'scripts'); import plugins; print(plugins.plugin_of_tag(sys.argv[1]))" "$GITHUB_REF_NAME")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: cansub-stream-*
+          pattern: plugins-*
           path: dist
           merge-multiple: true
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          PLUGIN: ${{ steps.plugin.outputs.id }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" \
-            --notes "CANsub stream plugin for PlotJuggler 4. Install it from PlotJuggler's Marketplace."
+          case "$PLUGIN" in
+            cansub-stream) what="CANsub stream plugin"; latest=true ;;
+            raw-can-csv-loader) what="CANedge / CANsub CSV loader"; latest=false ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" dist/"$PLUGIN"-* --title "$GITHUB_REF_NAME" --latest=$latest \
+            --notes "$what for PlotJuggler 4. Install it from PlotJuggler's Marketplace."
 
       - name: Registry record
         run: |
           {
             echo '### pj-plugin-registry record'
             echo '```json'
-            python3 scripts/registry_entry.py dist --tag "$GITHUB_REF_NAME"
+            python3 scripts/registry_entry.py dist "$GITHUB_REF_NAME"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

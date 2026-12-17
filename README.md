@@ -27,6 +27,11 @@ Then, under Streaming, pick **CANsub CAN interface**, enter `[DEVICE-ID]-eth.loc
 - **Bit rate**: bit rate, CAN FD data bit rate, sample point and listen only, applied at once as in webCAN.
 - **Channels**: one stream per channel; a second stream on a channel takes over (the first keeps its data).
 
+## CSV loader
+
+A second plugin, **CANedge / CANsub CSV Loader (Contributed)**, opens raw CAN CSV files from the CANedge and CANsub in
+PlotJuggler 4.2.2+ with a DBC per channel: install it from the Marketplace, details in [its README](data_load_can_csv/README.md).
+
 ## How it is built
 
 - The CANsub stream format (HDLC, CRC-32, CAN frames) is decoded by the `cansub_protocol` module of our [C SDK](https://github.com/CSS-Electronics/c-cpp-sdk-cansub), pinned by commit and compiled unmodified (`data_stream_cansub/cmake/cansub_protocol.cmake`).
@@ -50,7 +55,7 @@ For a manual install, unzip a release ZIP into PlotJuggler's extensions folder
 
 ## Releases
 
-Push a tag `v<version>` matching `data_stream_cansub/manifest.json`: CI publishes the ZIPs on the GitHub release and prints the record for a [pj-plugin-registry](https://github.com/PlotJuggler/pj-plugin-registry) PR (Marketplace).
+Push a tag matching the plugin's `manifest.json`: `v<version>` (stream) or `raw-can-csv-loader-v<version>` (CSV loader). CI publishes its ZIPs on the GitHub release and prints the record for a [pj-plugin-registry](https://github.com/PlotJuggler/pj-plugin-registry) PR (Marketplace).
 
 ## Licence
 
